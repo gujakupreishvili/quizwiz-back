@@ -10,11 +10,11 @@ use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
-
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class PasswordResetController extends Controller
 {
-    public function forgotPassword(PasswordForgotRequest $request)
+    public function forgotPassword(PasswordForgotRequest $request): JsonResponse
     {
         $status = Password::sendResetLink(
             $request->only('email')
@@ -25,7 +25,7 @@ class PasswordResetController extends Controller
             : response()->json(['email' => __($status)], 400);
     }
 
-    public function resetPassword(PasswordResetRequest $request){
+    public function resetPassword(PasswordResetRequest $request): JsonResponse{
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),

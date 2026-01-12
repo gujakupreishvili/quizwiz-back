@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,7 +28,7 @@ class VerifyEmailNotification extends Notification
      * Get the mail representation of the notification.
      */
 
-     public function toMail($notifiable): MailMessage
+     public function toMail(User $notifiable): MailMessage
      {
          $verificationUrl = $this->verificationUrl($notifiable);
 
@@ -36,7 +37,7 @@ class VerifyEmailNotification extends Notification
              ->view('email', ['url' => $verificationUrl]);
      }
 
-     protected function verificationUrl($notifiable): string
+     protected function verificationUrl(User $notifiable): string
      {
          return URL::temporarySignedRoute(
              'verification.verify',

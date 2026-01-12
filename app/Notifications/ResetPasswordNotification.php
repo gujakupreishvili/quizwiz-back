@@ -10,7 +10,7 @@ class ResetPasswordNotification extends Notification
 {
     use Queueable;
 
-   public $token;
+   public string $token;
 
     public function __construct($token)
     {
@@ -30,7 +30,7 @@ class ResetPasswordNotification extends Notification
     /**
      * Get the mail representation of the notification.
      */
-    public function toMail($notifiable)
+    public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
             ->subject('Password Reset Token')

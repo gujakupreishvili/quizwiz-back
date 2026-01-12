@@ -4,10 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Symfony\Component\HttpFoundation\JsonResponse;
 
 class VerificationController extends Controller
 {
-    public function verify( $id, $hash)
+    public function verify( int $id, string $hash): JsonResponse
     {
         $user = User::findOrFail($id);
 
