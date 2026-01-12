@@ -12,13 +12,7 @@ class RegisterController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        $validated = $request->validated();
-
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
+        $user = User::create($request->validated());
         event(new Registered($user));
         return response()->json([
             'status' => 'success',
