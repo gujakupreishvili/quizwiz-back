@@ -32,13 +32,6 @@ class QuizResource extends Resource
         return QuizzesTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
     public static function getPages(): array
     {
         return [
@@ -47,10 +40,4 @@ class QuizResource extends Resource
             'edit' => EditQuiz::route('/{record}/edit'),
         ];
     }
-
-    // public static function mutateFormDataBeforeCreate(array $data): array
-    // {
-    //     $data['user_id'] = auth()->id();
-    //     return $data;
-    // }
 }
