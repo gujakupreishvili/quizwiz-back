@@ -23,6 +23,12 @@ class QuizForm
 				TextInput::make('title')
 					->required(),
 
+				Textarea::make('description')
+				   ->label('Description')
+				   ->rows(4)
+					->maxLength(1000)
+					->nullable(),
+
 				TextInput::make('duration')
 					->numeric()
 					->required(),
@@ -48,6 +54,12 @@ class QuizForm
 					->schema([
 						Textarea::make('question')
 							->label('Question')
+							->required(),
+						TextInput::make('points')
+							->label('Points')
+							->numeric()
+							->minValue(1)
+							->default(1)
 							->required(),
 						Repeater::make('answers')
 							->relationship()

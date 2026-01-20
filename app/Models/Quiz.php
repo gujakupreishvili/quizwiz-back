@@ -15,6 +15,7 @@ class Quiz extends Model
         'user_id',
         'difficulty_id',
         'title',
+        'description',
         'image',
         'description',
         'duration',
