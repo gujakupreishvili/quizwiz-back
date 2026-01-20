@@ -8,15 +8,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Question extends Model
 {
-    protected $fillable = ['quiz_id', 'question'];
+	protected $fillable = ['quiz_id', 'question', 'points'];
 
-    public function quiz(): BelongsTo
-    {
-        return $this->belongsTo(Quiz::class);
-    }
+	public function quiz(): BelongsTo
+	{
+		return $this->belongsTo(Quiz::class);
+	}
 
-    public function answers(): HasMany
-    {
-        return $this->hasMany(Answer::class);
-    }
+	public function answers(): HasMany
+	{
+		return $this->hasMany(Answer::class);
+	}
 }
