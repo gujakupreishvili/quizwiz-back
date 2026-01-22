@@ -18,8 +18,8 @@ Route::controller(PasswordResetController::class)->group(function (): void {
 	Route::post('/reset-password', 'resetPassword');
 });
 
-
-Route::controller(QuizAttemptController::class)->group(function (): void {
-	Route::post('/quizzes/{quiz}/submit', 'submit');
-})->middleware('auth:sanctum', 'verified');
-
+Route::controller(QuizAttemptController::class)
+	->middleware(['auth:sanctum', 'verified'])
+	->group(function () {
+		Route::post('/quizzes/{quiz}/submit', 'submit');
+	});
