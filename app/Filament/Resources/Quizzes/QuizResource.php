@@ -13,31 +13,38 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class QuizResource extends Resource
 {
-    protected static ?string $model = Quiz::class;
+	protected static ?string $model = Quiz::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+	protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'title';
+	protected static ?string $recordTitleAttribute = 'title';
 
-    public static function form(Schema $schema): Schema
-    {
-        return QuizForm::configure($schema);
-    }
+	public static function getEloquentQuery(): Builder
+	{
+		return parent::getEloquentQuery()
+			->where('user_id', auth()->id());
+	}
 
-    public static function table(Table $table): Table
-    {
-        return QuizzesTable::configure($table);
-    }
+	public static function form(Schema $schema): Schema
+	{
+		return QuizForm::configure($schema);
+	}
 
-    public static function getPages(): array
-    {
-        return [
-            'index' => ListQuizzes::route('/'),
-            'create' => CreateQuiz::route('/create'),
-            'edit' => EditQuiz::route('/{record}/edit'),
-        ];
-    }
+	public static function table(Table $table): Table
+	{
+		return QuizzesTable::configure($table);
+	}
+
+	public static function getPages(): array
+	{
+		return [
+			'index'  => ListQuizzes::route('/'),
+			'create' => CreateQuiz::route('/create'),
+			'edit'   => EditQuiz::route('/{record}/edit'),
+		];
+	}
 }

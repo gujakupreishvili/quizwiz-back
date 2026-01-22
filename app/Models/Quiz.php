@@ -11,49 +11,44 @@ use Illuminate\Support\Facades\Auth;
 
 class Quiz extends Model
 {
-    protected $fillable = [
-        'user_id',
-        'difficulty_id',
-        'title',
-        'description',
-        'image',
-        'description',
-        'duration',
-    ];
+	protected $fillable = [
+		'user_id',
+		'difficulty_id',
+		'title',
+		'description',
+		'image',
+		'description',
+		'duration',
+	];
 
-    protected $casts = [
-        'duration' => 'integer',
-    ];
+	protected $casts = [
+		'duration' => 'integer',
+	];
 
-    protected static function booted(): void
-    {
-        parent::boot();
+	public function user(): BelongsTo
+	{
+		return $this->belongsTo(User::class);
+	}
 
-        static::addGlobalScope('user', function (Builder $builder) {
-            $user = Auth::user();
-            if ($user) {
-                $builder->where('user_id', $user->id);
-            }
-        });
-    }
+	public function difficulty(): BelongsTo
+	{
+		return $this->belongsTo(Difficulty::class);
+	}
 
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
+	public function categories(): BelongsToMany
+	{
+		return $this->belongsToMany(Category::class);
+	}
 
-    public function difficulty(): BelongsTo
-    {
-        return $this->belongsTo(Difficulty::class);
-    }
+	public function questions(): HasMany
+	{
+		return $this->hasMany(Question::class);
+	}
 
-    public function categories(): BelongsToMany
-    {
-        return $this->belongsToMany(Category::class);
-    }
-
-    public function questions(): HasMany
-    {
-        return $this->hasMany(Question::class);
-    }
+	public function results(): BelongsToMany
+	{
+		return $this->belongsToMany(User::class, 'quiz_user')
+			->withPivot(['score', 'max_score', 'time_taken', 'completed_at'])
+			->withTimestamps();
+	}
 }
