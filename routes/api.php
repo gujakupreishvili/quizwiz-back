@@ -21,5 +21,5 @@ Route::controller(PasswordResetController::class)->group(function (): void {
 
 Route::controller(QuizAttemptController::class)->group(function (): void {
 	Route::post('/quizzes/{quiz}/submit', 'submit');
-})->middleware('auth:sanctum');
+})->middleware('auth:sanctum', 'verified');
 
