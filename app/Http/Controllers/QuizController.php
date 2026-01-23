@@ -15,7 +15,7 @@ class QuizController extends Controller
 
 		$quizzes = Quiz::with(['categories', 'difficulty', 'results'])->get();
 
-		$data = $quizzes->map(function (Quiz $quiz) use ($userId) {
+		$data = $quizzes->map(function (Quiz $quiz) use ($userId): array {
 			$status = 'Not Completed';
 			$score = null;
 			$maxScore = null;
@@ -70,10 +70,10 @@ class QuizController extends Controller
 
 		$similarQuizzes = Quiz::with('categories')
 			->where('id', '!=', $quizId)
-			->whereDoesntHave('results', fn (Builder $q) => $q->where('user_id', $userId))
-			->whereHas('categories', fn (Builder $q) => $q->whereIn('categories.id', $categoryIds))
+			->whereDoesntHave('results', fn (Builder $q): Builder => $q->where('user_id', $userId))
+			->whereHas('categories', fn (Builder $q): Builder => $q->whereIn('categories.id', $categoryIds))
 			->get()
-			->map(function ($q) use ($categoryIds) {
+			->map(function (Quiz $q) use ($categoryIds): array {
 				$commonCount = $q->categories->pluck('id')->intersect($categoryIds)->count();
 				return [
 					'id'          => $q->id,
