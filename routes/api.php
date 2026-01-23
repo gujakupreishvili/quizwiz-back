@@ -25,5 +25,6 @@ Route::controller(QuizAttemptController::class)
 		Route::post('/quizzes/{quiz}/submit', 'submit');
 	});
 Route::controller(QuizController::class)->group(function (): void{
-    Route::get("/getAllQuiz",'getAllQuiz');
+    Route::get("/quizzes",'index')->name('quiizzes.index');
+    Route::get('quizzes/{quiz}', 'show')->middleware(['auth:sanctum', 'verified'])->name('quizzes.show');
 });
