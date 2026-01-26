@@ -28,7 +28,7 @@ Route::controller(QuizAttemptController::class)
 Route::controller(QuizController::class)->group(function (): void {
 	Route::get('/quizzes', 'index')->name('quiizzes.index');
 	Route::get('quizzes/{quiz}', 'show')->middleware(['auth:sanctum', 'verified'])->name('quizzes.show');
-	Route::get('/quizzes/filter', 'filter')->name('quizzes.filter');
+	Route::get('/quizzes', 'filter')->name('quizzes.filter');
 });
 
 Route::controller(QuizCategoriesLevelsController::class)->group(function (): void {
