@@ -7,7 +7,6 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\Categories;
 use App\Http\Controllers\LevelsController;
 use App\Http\Controllers\QuizAttemptController;
-use App\Http\Controllers\QuizCategoriesLevelsController;
 use App\Http\Controllers\QuizController;
 use Illuminate\Support\Facades\Route;
 
