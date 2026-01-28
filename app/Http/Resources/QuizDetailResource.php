@@ -17,18 +17,19 @@ class QuizDetailResource extends JsonResource
 		$userId = $request->user()?->id;
 		$userResult = $this->results->where('pivot.user_id', $userId)->first();
 		$status = $userResult?->pivot->completed_at ? 'Completed' : 'Not Completed';
+
 		return [
 			'id'              => $this->id,
 			'title'           => $this->title,
 			'categories'      => $this->categories->pluck('name'),
 			'description'     => $this->description,
 			'image'           => $this->image ? asset('storage/' . $this->image) : null,
-			'question_count'  => $this->questions->count(),
+            'question_count'  => $this->questions()->count(),
 			'total_score'     => $this->questions->sum('score'),
 			'total_users'     => $this->results->count(),
 			'duration'        => $this->duration,
 			'status'          => $status,
-			'similar_quizzes' => SimilarQuizResource::collection($this->whenLoaded('similarQuizzes')),
+			'similar_quizzes' => isset($this->similarQuizzes) ? $this->similarQuizzes : [],
 		];
 	}
 }

@@ -83,7 +83,7 @@ class QuizController extends Controller
 		if ($request->filled('categories')) {
 			$categories = (array) $request->categories;
 
-			$query->whereHas('categories', function ($q) use ($categories) {
+			$query->whereHas('categories', function (Builder $q) use ($categories) {
 				$q->whereIn('categories.id', $categories);
 			});
 		}
