@@ -5,7 +5,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\QuizAttemptController;
-use App\Http\Controllers\startQuizController;
+use App\Http\Controllers\StartQuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [RegisterController::class, 'register']);
@@ -24,4 +24,4 @@ Route::controller(QuizAttemptController::class)
 	->group(function () {
 		Route::post('/quizzes/{quiz}/submit', 'submit');
 	});
-Route::post("startQuiz/{quizId}", [startQuizController::class, 'startQuiz']);
+Route::post('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
