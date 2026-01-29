@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\StartQuizResource;
 use App\Models\Quiz;
-use Symfony\Component\HttpFoundation\JsonResponse;
 
 class StartQuizController extends Controller
 {
-	public function startQuiz(Quiz $quiz): JsonResponse
+	public function startQuiz(Quiz $quiz): StartQuizResource
 	{
 		$quiz->load('questions.answers');
-		return response()->json($quiz);
+		return new StartQuizResource($quiz);
 	}
 }
