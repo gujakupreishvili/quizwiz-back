@@ -4,8 +4,8 @@ use App\Http\Controllers\auth\loginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
-use App\Http\Controllers\Categories;
-use App\Http\Controllers\LevelsController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DifficultyController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +32,5 @@ Route::controller(QuizController::class)->group(function (): void {
 	Route::get('/quizzes', 'filter')->name('quizzes.filter');
 });
 
-
-Route::get('/categories', [Categories::class, 'getAllCategories']);
-Route::get('/levels', [LevelsController::class, 'getAllLevels']);
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
