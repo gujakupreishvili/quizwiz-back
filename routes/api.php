@@ -9,6 +9,7 @@ use App\Http\Controllers\DifficultyController;
 use App\Http\Controllers\QuizAttemptController;
 use App\Http\Controllers\QuizController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StartQuizController;
 
 Route::post('/register', [RegisterController::class, 'register']);
 
@@ -34,3 +35,5 @@ Route::controller(QuizController::class)->group(function (): void {
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
+
+Route::post('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
