@@ -25,7 +25,7 @@ class QuizDetailResource extends JsonResource
 			'description'     => $this->description,
 			'image'           => $this->image ? asset('storage/' . $this->image) : null,
             'question_count'  => $this->questions()->count(),
-			'total_score'     => $this->questions->sum('score'),
+			'total_score'     => $this->questions->sum('points'),
 			'total_users'     => $this->results->count(),
 			'duration'        => $this->duration,
 			'status'          => $status,

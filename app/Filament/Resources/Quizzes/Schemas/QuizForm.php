@@ -14,76 +14,91 @@ class QuizForm
 {
 	public static function configure(Schema $schema): Schema
 	{
-		return $schema
-			->components([
-				Select::make('difficulty_id')
-					->relationship('difficulty', 'name')
-					->required(),
+		return $schema->components([
+			Select::make('difficulty_id')
+				->relationship('difficulty', 'name')
+				->required(),
 
-				TextInput::make('title')
-					->required(),
+			TextInput::make('title')
+				->required(),
 
-				Textarea::make('description')
-				   ->label('Description')
-				   ->rows(4)
-					->maxLength(1000)
-					->nullable(),
+			Textarea::make('description')
+				->rows(4)
+				->maxLength(1000)
+				->nullable(),
 
-				TextInput::make('duration')
-					->numeric()
-					->required(),
+			TextInput::make('duration')
+				->numeric()
+				->required(),
 
-				Select::make('categories')
-				->label('Categories')
+			Select::make('categories')
 				->multiple()
 				->relationship('categories', 'name')
 				->preload()
 				->required(),
 
-				FileUpload::make('image')
-				->label('Quiz Image')
+			FileUpload::make('image')
 				->image()
 				->disk('public')
 				->directory('quizzes')
-				->imagePreviewHeight('200')
 				->nullable(),
+			Repeater::make('questions')
+				->relationship()
+				->label('Questions')
+				->schema([
+					Textarea::make('question')
+						->required(),
 
-				Repeater::make('questions')
-					->relationship()
-					->label('Questions')
-					->schema([
-						Textarea::make('question')
-							->label('Question')
-							->required(),
-						TextInput::make('points')
-							->label('Points')
-							->numeric()
-							->minValue(1)
-							->default(1)
-							->required(),
-						Repeater::make('answers')
-							->relationship()
-							->label('Answers')
-							->schema([
-								TextInput::make('answer')
-									->required(),
-								Toggle::make('is_correct')
+					TextInput::make('points')
+						->numeric()
+						->minValue(1)
+						->default(1)
+						->live()
+						->helperText('Points must equal the number of correct answers')
+						->required(),
+
+					Repeater::make('answers')
+						->relationship()
+						->label('Answers')
+						->schema([
+							TextInput::make('answer')
 								->required(),
-							])
-							->minItems(4)
-							->maxItems(4)
-							->required()
-							->rule(fn () => function (string $attribute, array $value, callable $fail): void {
-								$correctCount = collect($value)->where('is_correct', true)->count();
 
-								if ($correctCount !== 1) {
-									$fail('Each question must have exactly one correct answer.');
-								}
-							}),
-					])
-					->minItems(1)
-					->collapsible()
-					->columnSpanFull(),
-			]);
+							Toggle::make('is_correct')
+								->label('Correct')
+								->required(),
+						])
+						->minItems(4)
+						->maxItems(4)
+						->required(),
+				])
+				->rule(function () {
+					return function (string $attribute, array $questions, callable $fail): void {
+						foreach ($questions as $question) {
+							$points = (int) ($question['points'] ?? 0);
+							$answers = $question['answers'] ?? [];
+
+							if ($points < 1 || empty($answers)) {
+								continue;
+							}
+
+							$correctCount = collect($answers)
+								->where('is_correct', true)
+								->count();
+
+							if ($correctCount !== $points) {
+								$fail(
+									'Each question must have exactly ' .
+									$points .
+									' correct answers.'
+								);
+							}
+						}
+					};
+				})
+				->minItems(1)
+				->collapsible()
+				->columnSpanFull(),
+		]);
 	}
 }

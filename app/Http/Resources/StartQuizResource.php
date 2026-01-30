@@ -15,12 +15,14 @@ class StartQuizResource extends JsonResource
 	public function toArray(Request $request): array
 	{
 		return [
-			'id' => $this->id,
+			'id'    => $this->id,
+			'title' => $this->title,
 
 			'questions' => $this->questions->map(function ($question) {
 				return [
 					'id'    => $question->id,
 					'title' => $question->question,
+                    'points'=> $question->points,
 
 					'answers' => $question->answers->map(function ($answer) {
 						return [
@@ -31,6 +33,11 @@ class StartQuizResource extends JsonResource
 					}),
 				];
 			}),
+			'categories'      => $this->categories->pluck('name'),
+			'question_count'  => $this->questions()->count(),
+			'total_score'     => $this->questions->sum('points'),
+			'total_users'     => $this->results->count(),
+			'duration'        => $this->duration,
 		];
 	}
 }

@@ -36,4 +36,4 @@ Route::controller(QuizController::class)->group(function (): void {
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
 
-Route::post('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
+Route::get('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
