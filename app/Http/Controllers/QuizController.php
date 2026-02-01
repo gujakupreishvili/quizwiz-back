@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 class QuizController extends Controller
 {
-	public function index(Request $request): JsonResponse
+	public function index(Request $request)
 	{
 		$user = auth('sanctum')->user();
 
@@ -65,8 +65,7 @@ class QuizController extends Controller
 					break;
 			}
 		}
-        $quizzes = $query->paginate(5);
-		// $quizzes = $query->get();
+        $quizzes = $query->paginate(3);
 
 		if ($user) {
 			$userResults = DB::table('quiz_user')
@@ -88,7 +87,7 @@ class QuizController extends Controller
 			}
 		}
 
-		return response()->json(QuizResource::collection($quizzes));
+		return QuizResource::collection($quizzes);
 	}
 
     public function show(int $quizId): JsonResponse

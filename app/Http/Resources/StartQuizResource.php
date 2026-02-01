@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Answer;
+use App\Models\Question;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -18,13 +20,13 @@ class StartQuizResource extends JsonResource
 			'id'    => $this->id,
 			'title' => $this->title,
 
-			'questions' => $this->questions->map(function ($question) {
+			'questions' => $this->questions->map(function (Question $question): array {
 				return [
 					'id'    => $question->id,
 					'title' => $question->question,
                     'points'=> $question->points,
 
-					'answers' => $question->answers->map(function ($answer) {
+					'answers' => $question->answers->map(function (Answer $answer): array {
 						return [
 							'id'          => $answer->id,
 							'answer'      => $answer->answer,

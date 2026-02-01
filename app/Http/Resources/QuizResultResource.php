@@ -2,16 +2,18 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Quiz;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class QuizResultResource extends JsonResource
 {
-    protected $score;
-    protected $maxScore;
-    protected $wrongCount;
-    protected $timeTaken;
+    protected int $score;
+    protected int $maxScore;
+    protected int $wrongCount;
+    protected int $timeTaken;
 
-    public function __construct($quiz, $score, $maxScore, $wrongCount, $timeTaken)
+    public function __construct(Quiz $quiz, int $score, int $maxScore, int $wrongCount, int $timeTaken)
     {
         parent::__construct($quiz);
 
@@ -21,7 +23,7 @@ class QuizResultResource extends JsonResource
         $this->timeTaken = $timeTaken;
     }
 
-    public function toArray($request): array
+    public function toArray(Request $request): array
     {
         return [
             'status' => 'completed',
