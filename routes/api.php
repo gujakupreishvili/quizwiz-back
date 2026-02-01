@@ -27,12 +27,10 @@ Route::controller(QuizAttemptController::class)
 	->group(function () {
 		Route::post('/quizzes/{quiz}/submit', 'submit');
 	});
-Route::controller(QuizController::class)->group(function (): void {
-	Route::get('/quizzes', 'index')->name('quiizzes.index');
-	Route::get('quizzes/{quiz}', 'show')->name('quizzes.show');
-	Route::get('/quizzes', 'filter')->name('quizzes.filter');
-});
-
+    Route::controller(QuizController::class)->group(function (): void {
+        Route::get('/quizzes', 'index')->name('quizzes.index'); 
+        Route::get('/quizzes/{quiz}', 'show')->name('quizzes.show');
+    });
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
 

@@ -10,12 +10,83 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class QuizController extends Controller
 {
-	public function index(): JsonResponse
+	public function index(Request $request): JsonResponse
 	{
-		$quizzes = Quiz::with(['categories', 'difficulty', 'results'])->get();
+		$user = auth('sanctum')->user();
+
+		$query = Quiz::with(['categories', 'difficulty']);
+
+		if ($request->boolean('my_quizzes')) {
+			if (!$user) {
+				return response()->json(['message' => 'Unauthorized'], 401);
+			}
+			$query->where('user_id', $user->id);
+		}
+
+		if ($request->boolean('not_completed')) {
+			if (!$user) {
+				return response()->json(['message' => 'Unauthorized'], 401);
+			}
+			$query->whereDoesntHave('results', function (Builder $q) use ($user) {
+				$q->where('user_id', $user->id);
+			});
+		}
+
+		if ($request->filled('levels')) {
+			$levels = (array) $request->levels;
+			$query->whereIn('difficulty_id', $levels);
+		}
+
+		if ($request->filled('categories')) {
+			$categories = (array) $request->categories;
+			$query->whereHas('categories', function (Builder $q) use ($categories) {
+				$q->whereIn('categories.id', $categories);
+			});
+		}
+
+		if ($request->filled('sort')) {
+			switch ($request->sort) {
+				case 'newest':
+					$query->latest();
+					break;
+				case 'oldest':
+					$query->oldest();
+					break;
+				case 'a-z':
+					$query->orderBy('title', 'asc');
+					break;
+				case 'z-a':
+					$query->orderBy('title', 'desc');
+					break;
+			}
+		}
+
+		$quizzes = $query->get();
+
+		if ($user) {
+			$userResults = DB::table('quiz_user')
+				->where('user_id', $user->id)
+				->whereNotNull('score')
+				->get()
+				->keyBy('quiz_id');
+
+			foreach ($quizzes as $quiz) {
+				if (isset($userResults[$quiz->id])) {
+					$quiz->user_score = $userResults[$quiz->id]->score;
+					$quiz->user_max_score = $userResults[$quiz->id]->max_score;
+					$quiz->user_time_taken = $userResults[$quiz->id]->time_taken;
+				} else {
+					$quiz->user_score = null;
+					$quiz->user_max_score = null;
+					$quiz->user_time_taken = null;
+				}
+			}
+		}
+
 		return response()->json(QuizResource::collection($quizzes));
 	}
 
@@ -48,62 +119,5 @@ class QuizController extends Controller
 		$quiz->similarQuizzes = $similarQuizzes;
 
 		return response()->json(new QuizDetailResource($quiz));
-	}
-
-	public function filter(Request $request): JsonResponse
-	{
-		$user = Auth::guard('sanctum')->user();
-		$query = Quiz::with(['categories', 'difficulty', 'results']);
-
-		if ($request->boolean('my_quizzes')) {
-			if (!$user) {
-				return response()->json([
-					'message' => 'Unauthorized',
-				], 401);
-			}
-
-			$query->where('user_id', $user->id);
-		}
-
-		if ($request->boolean('not_completed')) {
-			if (!$user) {
-				return response()->json([
-					'message' => 'Unauthorized',
-				], 401);
-			}
-			$query->whereDoesntHave('results', function (Builder $q) use ($user) {
-				$q->where('user_id', $user->id);
-			});
-		}
-
-		if ($request->filled('levels')) {
-			$levels = (array) $request->levels;
-			$query->whereIn('difficulty_id', $levels);
-		}
-		if ($request->filled('categories')) {
-			$categories = (array) $request->categories;
-
-			$query->whereHas('categories', function (Builder $q) use ($categories) {
-				$q->whereIn('categories.id', $categories);
-			});
-		}
-
-		if ($request->filled('sort')) {
-			switch ($request->sort) {
-				case 'newest':
-					$query->latest();
-					break;
-				case 'oldest':
-					$query->oldest();
-					break;
-				case 'a-z':
-					$query->orderBy('title', 'asc');
-					break;
-				case 'z-a':
-					$query->orderBy('title', 'desc');
-					break;
-			}
-		}
-		return response()->json(QuizResource::collection($query->get()));
 	}
 }

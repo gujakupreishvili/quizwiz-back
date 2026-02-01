@@ -7,33 +7,25 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class QuizResource extends JsonResource
 {
-	/**
-	 * Transform the resource into an array.
-	 *
-	 * @return array<string, mixed>
-	 */
 	public function toArray(Request $request): array
 	{
-        $user = auth('sanctum')->user();
-        $userResult = $user
-            ? $this->results->first()
-            : null;
-
+		$user = auth('sanctum')->user();
+		$hasValidResult = $user &&
+						 isset($this->user_score) &&
+						 $this->user_score !== null;
 		return [
 			'id'          => $this->id,
 			'title'       => $this->title,
 			'image'       => $this->image ? asset('storage/' . $this->image) : null,
 			'categories'  => $this->categories->pluck('name'),
-			'status'      => $user
-            ? ($userResult ? 'Completed' : 'Not Completed')
-            : 'Not Completed',
+			'status'      => $hasValidResult ? 'Completed' : 'Not Completed',
 
-			'score'       => $userResult?->score,
-			'max_score'   => $userResult?->max_score,
-			'time_taken'  => $userResult?->time_taken,
+			'score'       => $hasValidResult ? (int)$this->user_score : null,
+			'max_score'   => $hasValidResult ? (int)$this->user_max_score : null,
+			'time_taken'  => $hasValidResult ? (int)$this->user_time_taken : null,
 
 			'duration'    => $this->duration,
-			'total_users' => $this->results->count(),
+			'total_users' => $this->results()->count(),
 			'difficulty'  => $this->difficulty?->name,
 		];
 	}

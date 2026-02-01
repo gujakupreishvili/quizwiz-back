@@ -29,6 +29,7 @@ class QuizResultResource extends JsonResource
                 'id' => $this->id,
                 'title' => $this->title,
                 'difficulty' => $this->difficulty?->name,
+                'difficulty_color' => $this->difficulty?->color,
                 'question_count' => $this->questions()->count(),
             ],
             'score' => $this->score,
