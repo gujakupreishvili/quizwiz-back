@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class QuizController extends Controller
 {
@@ -64,8 +65,8 @@ class QuizController extends Controller
 					break;
 			}
 		}
-
-		$quizzes = $query->get();
+        $quizzes = $query->paginate(5);
+		// $quizzes = $query->get();
 
 		if ($user) {
 			$userResults = DB::table('quiz_user')
@@ -90,34 +91,57 @@ class QuizController extends Controller
 		return response()->json(QuizResource::collection($quizzes));
 	}
 
-	public function show(int $quizId): JsonResponse
-	{
-		$userId = Auth::guard('sanctum')->id();
+    public function show(int $quizId): JsonResponse
+    {
+        $userId = Auth::guard('sanctum')->id();
 
-		$quiz = Quiz::with(['categories', 'difficulty', 'results', 'questions'])->find($quizId);
+        $quiz = Quiz::with(['categories', 'difficulty', 'questions'])->find($quizId);
 
-		if (!$quiz) {
-			return response()->json(['message' => 'Quiz not found'], 404);
-		}
+        if (!$quiz) {
+            return response()->json(['message' => 'Quiz not found'], 404);
+        }
 
-		$categoryIds = $quiz->categories->pluck('id')->toArray();
+        if ($userId) {
+            $userResult = DB::table('quiz_user')
+                ->where('quiz_id', $quizId)
+                ->where('user_id', $userId)
+                ->whereNotNull('score')
+                ->first();
 
-		$similarQuizzes = Quiz::with(['categories', 'difficulty', 'results'])
-			->where('id', '!=', $quizId)
-			->whereDoesntHave('results', fn (Builder $q): Builder => $q->where('user_id', $userId))
-			->whereHas('categories', fn (Builder $q): Builder => $q->whereIn('categories.id', $categoryIds))
-			->get()
-			->map(function (Quiz $q) use ($categoryIds) {
-				$commonCount = $q->categories->pluck('id')->intersect($categoryIds)->count();
-				$resource = new SimilarQuizResource($q);
-				$resource->setMatchCount($commonCount);
-				return $resource;
-			})
-			->sortByDesc('matchCount')
-			->values();
+            if ($userResult) {
+                $quiz->user_score = $userResult->score;
+                $quiz->user_max_score = $userResult->max_score;
+                $quiz->user_time_taken = $userResult->time_taken;
+            } else {
+                $quiz->user_score = null;
+                $quiz->user_max_score = null;
+                $quiz->user_time_taken = null;
+            }
+        } else {
+            $quiz->user_score = null;
+            $quiz->user_max_score = null;
+            $quiz->user_time_taken = null;
+        }
 
-		$quiz->similarQuizzes = $similarQuizzes;
+        $categoryIds = $quiz->categories->pluck('id')->toArray();
 
-		return response()->json(new QuizDetailResource($quiz));
-	}
+        $similarQuizzes = Quiz::with(['categories', 'difficulty'])
+            ->where('id', '!=', $quizId)
+            ->whereDoesntHave('results', fn (Builder $q): Builder => $q->where('user_id', $userId))
+            ->whereHas('categories', fn (Builder $q): Builder => $q->whereIn('categories.id', $categoryIds))
+            ->limit(6)
+            ->get()
+            ->map(function (Quiz $q) use ($categoryIds) {
+                $commonCount = $q->categories->pluck('id')->intersect($categoryIds)->count();
+                $resource = new SimilarQuizResource($q);
+                $resource->setMatchCount($commonCount);
+                return $resource;
+            })
+            ->sortByDesc('matchCount')
+            ->values();
+
+        $quiz->similarQuizzes = $similarQuizzes;
+
+        return response()->json(new QuizDetailResource($quiz));
+    }
 }
