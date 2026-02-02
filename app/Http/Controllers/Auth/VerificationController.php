@@ -4,26 +4,29 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 class VerificationController extends Controller
 {
-    public function verify( int $id, string $hash): JsonResponse
+    public function verify(Request $request, $id, $hash): RedirectResponse
     {
         $user = User::findOrFail($id);
 
-        if (!hash_equals(sha1($user->getEmailForVerification()), (string) $hash)) {
-            return response()->json(['message' => 'Invalid verification link'], 403);
+
+        if (! $request->hasValidSignature()) {
+            return redirect(config('app.frontend_url') . '/login?error=link-expired');
         }
 
-        if ($user->hasVerifiedEmail()) {
-            return response()->json(['message' => 'Email already verified'], 200);
+
+        if (! hash_equals($hash, sha1($user->getEmailForVerification()))) {
+            return redirect(config('app.frontend_url') . '/login?error=invalid-link');
         }
 
-        $user->markEmailAsVerified();
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
 
-        return response()->json([
-            'message' => 'Email verified successfully! You can now login.'
-        ], 200);
+        return redirect(config('app.frontend_url') . '/login');
     }
 }
