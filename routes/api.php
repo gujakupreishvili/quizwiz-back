@@ -23,14 +23,13 @@ Route::controller(PasswordResetController::class)->group(function (): void {
 });
 
 Route::controller(QuizAttemptController::class)
-	->middleware(['auth:sanctum', 'verified'])
 	->group(function () {
 		Route::post('/quizzes/{quiz}/submit', 'submit');
 	});
-    Route::controller(QuizController::class)->group(function (): void {
-        Route::get('/quizzes', 'index')->name('quizzes.index'); 
-        Route::get('/quizzes/{quiz}', 'show')->name('quizzes.show');
-    });
+Route::controller(QuizController::class)->group(function (): void {
+	Route::get('/quizzes', 'index')->name('quizzes.index');
+	Route::get('/quizzes/{quiz}', 'show')->name('quizzes.show');
+});
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
 

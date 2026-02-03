@@ -43,15 +43,16 @@ class QuizAttemptController extends Controller
 		$wrongCount = $maxScore - $score;
 
 		$timeTaken = $request->input('time_taken');
-
-		$user->quizResults()->syncWithoutDetaching([
-			$quiz->id => [
-				'score'        => $score,
-				'max_score'    => $maxScore,
-				'time_taken'   => $timeTaken,
-				'completed_at' => now(),
-			],
-		]);
+		if ($user && $user->hasVerifiedEmail()) {
+			$user->quizResults()->syncWithoutDetaching([
+				$quiz->id => [
+					'score'        => $score,
+					'max_score'    => $maxScore,
+					'time_taken'   => $timeTaken,
+					'completed_at' => now(),
+				],
+			]);
+		}
 
 		return new QuizResultResource($quiz, $score, $maxScore, $wrongCount, $timeTaken);
 	}
