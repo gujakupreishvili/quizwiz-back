@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LogOutController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DifficultyController;
 use App\Http\Controllers\QuizAttemptController;
@@ -38,3 +39,4 @@ Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.inde
 
 Route::get('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
 Route::middleware('auth:sanctum')->get('/user', [UserController::class, 'index']);
+Route::get('/contact', [ContactController::class, 'index']);
