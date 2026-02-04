@@ -5,10 +5,13 @@ use App\Http\Controllers\Auth\LogOutController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DifficultyController;
 use App\Http\Controllers\QuizAttemptController;
+use App\Http\Controllers\QuizController;
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StartQuizController;
 use App\Http\Controllers\UserController;
-use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [RegisterController::class, 'register']);
 
@@ -23,9 +26,15 @@ Route::controller(PasswordResetController::class)->group(function (): void {
 });
 
 Route::controller(QuizAttemptController::class)
-	->middleware(['auth:sanctum', 'verified'])
 	->group(function () {
 		Route::post('/quizzes/{quiz}/submit', 'submit');
 	});
-Route::post('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
+Route::controller(QuizController::class)->group(function (): void {
+	Route::get('/quizzes', 'index')->name('quizzes.index');
+	Route::get('/quizzes/{quiz}', 'show')->name('quizzes.show');
+});
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::get('/levels', [DifficultyController::class, 'index'])->name('levels.index');
+
+Route::get('startQuiz/{quiz}', [StartQuizController::class, 'startQuiz']);
 Route::middleware('auth:sanctum')->get('/user', [UserController::class, 'index']);
