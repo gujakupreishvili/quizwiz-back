@@ -65,7 +65,7 @@ class QuizController extends Controller
 					break;
 			}
 		}
-        $quizzes = $query->paginate(3);
+        $quizzes = $query->paginate(9);
 
 		if ($user) {
 			$userResults = DB::table('quiz_user')
