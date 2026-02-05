@@ -6,6 +6,7 @@ use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Question;
 use App\Models\Quiz;
+use Filament\Notifications\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
@@ -85,8 +86,8 @@ class QuizSeeder extends Seeder
                             ]);
 
                         if ($multipleCorrect) {
-                            $correctCount = rand(2, min(3, $answersCount));
-                            $answers->random($correctCount)->each(function ($answer) {
+                            $correctCount = rand(2, min(3,$answersCount));
+                            $answers->random($correctCount)->each(function (Collection $answer) {
                                 $answer->update(['is_correct' => true]);
                             });
                         } else {
