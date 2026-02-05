@@ -10,6 +10,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use phpDocumentor\Reflection\Types\Boolean;
 
 class QuizSeeder extends Seeder
 {
@@ -26,7 +27,7 @@ class QuizSeeder extends Seeder
         Quiz::factory()
             ->count(30)
             ->create()
-            ->each(function ($quiz) use ($quizImagePath, $categories) {
+            ->each(function (Quiz $quiz) use ( $quizImagePath,  $categories): void {
 
 
                 $imageName = Str::ulid() . '.jpg';
@@ -71,7 +72,7 @@ class QuizSeeder extends Seeder
                     ->create([
                         'quiz_id' => $quiz->id,
                     ])
-                    ->each(function ($question) {
+                    ->each(function (Question $question): void {
 
                         $answersCount = rand(3, 5);
                         $multipleCorrect = fake()->boolean(40);
