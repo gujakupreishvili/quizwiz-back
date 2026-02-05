@@ -88,7 +88,7 @@ class QuizSeeder extends Seeder
 
                         if ($multipleCorrect) {
                             $correctCount = rand(2, min(3,$answersCount));
-                            $answers->random($correctCount)->each(function (Model $answer) {
+                            $answers->random($correctCount)->each(function (Answer $answer) {
                                 $answer->update(['is_correct' => true]);
                             });
                         } else {
