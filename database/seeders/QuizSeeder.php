@@ -6,13 +6,10 @@ use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Question;
 use App\Models\Quiz;
-use Filament\Notifications\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use phpDocumentor\Reflection\Types\Boolean;
 
 class QuizSeeder extends Seeder
 {
@@ -29,14 +26,12 @@ class QuizSeeder extends Seeder
         Quiz::factory()
             ->count(30)
             ->create()
-            ->each(function (Quiz $quiz) use ( $quizImagePath,  $categories): void {
-
+            ->each(function (Quiz $quiz) use ($quizImagePath, $categories): void {
 
                 $imageName = Str::ulid() . '.jpg';
                 $imagePath = $quizImagePath . '/' . $imageName;
 
                 try {
-
                     $imageContent = Http::timeout(10)->get('https://picsum.photos/640/480')->body();
                     File::put($imagePath, $imageContent);
 
@@ -44,7 +39,6 @@ class QuizSeeder extends Seeder
                         'image' => "quizzes/$imageName",
                     ]);
                 } catch (\Exception $e) {
-
                     $image = imagecreatetruecolor(640, 480);
                     $backgroundColor = imagecolorallocate(
                         $image,
@@ -66,9 +60,11 @@ class QuizSeeder extends Seeder
                     ]);
                 }
 
+                $categoriesCount = rand(1, min(4, $categories->count()));
                 $quiz->categories()->attach(
-                    $categories->random(rand(1, 3))->pluck('id')->toArray()
+                    $categories->random($categoriesCount)->pluck('id')->toArray()
                 );
+
                 Question::factory()
                     ->count(10)
                     ->create([
@@ -87,7 +83,7 @@ class QuizSeeder extends Seeder
                             ]);
 
                         if ($multipleCorrect) {
-                            $correctCount = rand(2, min(3,$answersCount));
+                            $correctCount = rand(2, min(3, $answersCount));
                             $answers->random($correctCount)->each(function (Answer $answer) {
                                 $answer->update(['is_correct' => true]);
                             });
@@ -99,6 +95,6 @@ class QuizSeeder extends Seeder
                     });
             });
 
-        $this->command->info("create");
+        $this->command->info("Quizzes created successfully!");
     }
 }
