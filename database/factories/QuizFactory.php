@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Difficulty;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,7 @@ class QuizFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => 36,
+            'user_id' => User::inRandomOrder()->first()->id,
             'difficulty_id' => Difficulty::inRandomOrder()->first()->id,
             'title' => fake()->sentence(4),
             'description' => fake()->paragraph(),
