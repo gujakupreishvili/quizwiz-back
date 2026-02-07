@@ -8,7 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
-class loginController extends Controller
+class LoginController extends Controller
 {
     public function login(LoginRequest $request): JsonResponse
     {
