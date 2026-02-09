@@ -24,7 +24,7 @@ class ResetPasswordNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $resetUrl = 'http://localhost:5173/resetPassword?token=' . $this->token . '&email=' . urlencode($notifiable->email);
+        $resetUrl = config('app.frontend_url') . "/resetPassword?token=" . $this->token . '&email=' . urlencode($notifiable->email);
 
         return (new MailMessage)
             ->subject('Reset Your Password')
