@@ -6,12 +6,13 @@ use App\Http\Requests\AnswerRequest;
 use App\Models\Quiz;
 use App\Http\Resources\QuizResultResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
 
 class QuizAttemptController extends Controller
 {
 	public function submit(AnswerRequest $request, Quiz $quiz): JsonResource
 	{
-		$user = auth()->user();
+		$user = Auth::guard('sanctum')->user();
 
 		$validated = $request->validated();
 
